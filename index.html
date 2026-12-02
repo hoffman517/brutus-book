@@ -18205,7 +18205,7 @@ and loads nothing.
             (pick.result !== 'pending' && pick.result !== 'void' && pick.resolutionNote ? '<p class="pregame-status">' + escapeHTML(pick.resolutionNote) + '</p>' : '') +
             matchupMarkup(pick) +
             (pick.series ? '<p class="series-line">' + escapeHTML(pick.series) + '</p>' : '') +
-            '<div class="wager-line"><div class="wager-main"><span class="bet">' + escapeHTML(pick.line) + '</span><span class="odds">' + escapeHTML(pick.odds) + '</span>' + (pick.book ? '<span class="price-book">' + escapeHTML(bookLabel(pick.book)) + '</span>' : '') + '</div><div class="wager-sub">' + stakeChip(pick) + '<span class="market">' + escapeHTML(pick.bet) + '</span></div></div>' +
+            '<div class="wager-line"><div class="wager-main"><span class="bet">' + escapeHTML(pick.bet === 'Moneyline' ? String(pick.line).replace(/\s+ML$/, '') : pick.line) + '</span><span class="odds">' + escapeHTML(pick.odds) + '</span>' + (pick.book ? '<span class="price-book">' + escapeHTML(bookLabel(pick.book)) + '</span>' : '') + '</div><div class="wager-sub">' + stakeChip(pick) + '<span class="market">' + escapeHTML(pick.bet) + '</span></div></div>' +
             '<p class="conditions">' + escapeHTML(pick.conditions || '') + '</p>' +
             (function () { var rs = (pick.reasons && pick.reasons.length) ? pick.reasons : (pick.why ? [pick.why] : []); return rs.length ? '<ul class="reason-list">' + rs.map(function (reason) { return '<li>' + escapeHTML(reason) + '</li>'; }).join('') + '</ul>' : ''; })() +
             '' +

@@ -1446,6 +1446,30 @@
       flex: 0 0 auto;
     }
 
+    /* Source tag (dashboard queue 2026-11-29): provenance of the pick's
+       estimate, rendered from the pick's A.58 governing-source stamp.
+       Omitted entirely when the stamp is absent or UNSTAMPABLE. */
+    .source-tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 7px;
+      border: 1px solid #4e575f;
+      border-radius: 5px;
+      background: #23272c;
+      color: var(--muted);
+      font-size: .62rem;
+      font-weight: 700;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .source-tag.market-only {
+      border-color: #8a6d1f;
+      background: #2e2a16;
+      color: #d9b64a;
+    }
+
     .confidence {
       display: flex;
       align-items: center;
@@ -17702,6 +17726,24 @@ and loads nothing.
         return String(book == null ? '' : book).trim().replace(/\s+[A-Z]{2}$/, '');
       }
 
+      // Source tag (dashboard queue 2026-11-29): the pick's estimate
+      // provenance from its A.58 governing-source stamp. Returns the
+      // rendered span, or '' when the stamp is absent/empty/UNSTAMPABLE.
+      // Known stamps carry fixed labels; anything else renders as
+      // "Model: <stamp>" with underscores as spaces — never invented.
+      function sourceTagMarkup(pick) {
+        var stamp = pick.governing_source;
+        if (!stamp || stamp === 'UNSTAMPABLE') return '';
+        var label;
+        var marketOnly = false;
+        if (stamp === 'market') { label = 'Market-only'; marketOnly = true; }
+        else if (stamp === 'cbb_v0_frame_blend') label = 'Model: CBB v0 blend';
+        else if (stamp === 'cfb_v02_model') label = 'Model: CFB v0.2';
+        else if (stamp === 'nhl_xg_goalie_adjusted') label = 'Model: NHL xG/goalie';
+        else label = 'Model: ' + String(stamp).replace(/_/g, ' ');
+        return '<span class="source-tag' + (marketOnly ? ' market-only' : '') + '">' + escapeHTML(label) + '</span>';
+      }
+
       var STAKES = { 5: 1, 4: 1, 3: 0.75, 2: 0.5, 1: 0.25 };
       var latestDay = BRUTUS_DATA.days[BRUTUS_DATA.days.length - 1];
       var PICKS = latestDay.picks;
@@ -18229,6 +18271,7 @@ and loads nothing.
             '' +
             '<div class="pick-meta">' +
             (pick.result === 'pending' ? '<span class="to-win">To win <strong>+' + toWinUnits(pick).toFixed(2) + 'u</strong></span>' : '') +
+            sourceTagMarkup(pick) +
             (fdSlipFor(pick) && pickStillBettable(pick) ? '<a class="fd-bet-btn" href="' + escapeHTML(fdSlipFor(pick)) + '" target="_blank" rel="noopener noreferrer" aria-label="Bet this pick on FanDuel">FD Bet <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 5h5v5"></path><path d="M10 14 19 5"></path><path d="M19 13v6H5V5h6"></path></svg></a>' : '') + '</div>' +
             '</article>';
         }).join('');

@@ -1645,6 +1645,19 @@
 
     .to-win strong { color: #69e898; font-size: .8rem; }
 
+    /* Phone-width footer fit (2026-12-07): the .pick-meta row's
+       minimum width — the nowrap MODEL source-tag plus the
+       flex: 0 0 auto FD button plus the two 12px gaps — exceeds
+       the card's content box at phone width; with
+       justify-content: flex-end the overflow spilled left and the
+       card's overflow: hidden clipped the .to-win label ("o win",
+       measured 39px past the content edge at 390px). The tag may
+       wrap inside its chip and the label never shrinks, so the
+       row always fits inside the card's padding. */
+    .pick-meta .to-win { flex: 0 0 auto; white-space: nowrap; }
+
+    .pick-meta .source-tag { white-space: normal; }
+
     .stake {
       display: inline-flex;
       align-items: center;

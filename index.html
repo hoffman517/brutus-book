@@ -19684,23 +19684,27 @@ and loads nothing.
         return String(book == null ? '' : book).trim().replace(/\s+[A-Z]{2}$/, '');
       }
 
-      // Source tag (dashboard queue 2026-11-29): the pick's estimate
-      // provenance from its A.58 governing-source stamp. Returns the
-      // rendered span, or '' when the stamp is absent/empty/UNSTAMPABLE.
-      // Known stamps carry fixed labels; anything else renders as
-      // "Model: <stamp>" with underscores as spaces — never invented.
+      // Source tag: basis_label is the only model/frame label
+      // source. Without a basis_label, only a 'market' stamp
+      // renders ("Market-only"); any other stamp renders no tag.
+      // Returns '' when the stamp is absent/empty/UNSTAMPABLE.
       function sourceTagMarkup(pick) {
         var stamp = pick.governing_source;
         if (!stamp || stamp === 'UNSTAMPABLE') return '';
-        var label;
-        var marketOnly = false;
-        if (stamp === 'market') { label = 'Market-only'; marketOnly = true; }
-        else if (stamp === 'cbb_v0_frame_blend') label = 'Model: CBB v0 blend';
-        else if (stamp === 'cfb_v02_model') label = 'Model: CFB v0.2';
-        else if (stamp === 'nhl_xg' || stamp === 'nhl_xg_goalie_adjusted') label = 'Model: NHL xG'; // B141: xG-only; the old stamp is a pre-B141 lock-time stamp, same label
-        else label = 'Model: ' + String(stamp).replace(/_/g, ' ');
-        if (pick.basis_label) label = pick.basis_label;
-        return '<span class="source-tag' + (marketOnly ? ' market-only' : '') + '">' + escapeHTML(label) + '</span>';
+        // B139 step-(2) #17: basis_label is the only model/frame
+        // label source — page_basis_emit derives it from the day's
+        // stamps and fails the build when a target-day pick cannot
+        // be stamped, so no hard-coded stamp->label fallback may
+        // render here (on a degraded-frame day it printed the
+        // un-degraded label). The sole fallback kept is the stamp's
+        // own fact: a 'market' stamp is market-only.
+        if (pick.basis_label) {
+          return '<span class="source-tag' + (stamp === 'market' ? ' market-only' : '') + '">' + escapeHTML(pick.basis_label) + '</span>';
+        }
+        if (stamp === 'market') {
+          return '<span class="source-tag market-only">Market-only</span>';
+        }
+        return '';
       }
 
       var STAKES = { 5: 1, 4: 1, 3: 0.75, 2: 0.5, 1: 0.25 };

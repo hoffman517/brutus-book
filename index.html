@@ -2737,7 +2737,7 @@ and loads nothing.
       <div class="date" data-card-date="2026-12-10"><span class="live-dot" aria-hidden="true"></span>Thursday · Dec 10, 2026</div>
       <div class="masthead-record-block">
         <div class="record-badge"><span>Season</span><strong id="masthead-record">212–203–1 · −3.30u</strong><span>ROI</span><strong id="masthead-roi">−1.58%</strong></div>
-        <div class="masthead-through" id="masthead-through">Record through Dec 9</div>
+        <div class="masthead-through" id="masthead-through">Record through Dec 10 · 2 pending</div>
         <div class="masthead-last" id="masthead-last"></div>
         <div class="masthead-next" id="masthead-next" hidden></div>
       </div>
@@ -22633,14 +22633,15 @@ and loads nothing.
         if (badge) badge.textContent = (recordText(overall) + ' · ' + signedUnits(overall.units)).replace(/-/g, '−');
         var throughEl = document.getElementById('masthead-through');
         if (throughEl) {
-          var throughDay = null;
+          var covDay = null;
           BRUTUS_DATA.days.forEach(function (day) {
-            if (day.picks.length && day.picks.every(function (pick) { return pick.result !== 'pending'; })) throughDay = day;
+            if (day.picks.length && day.picks.some(function (pick) { return pick.result !== 'pending'; })) covDay = day;
           });
-          if (throughDay) {
+          if (covDay) {
             var MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-            var parts = throughDay.date.split('-');
-            throughEl.textContent = 'Record through ' + MONTHS[Number(parts[1]) - 1] + ' ' + Number(parts[2]);
+            var parts = covDay.date.split('-');
+            var pendingOnCov = covDay.picks.filter(function (pick) { return pick.result === 'pending'; }).length;
+            throughEl.textContent = 'Record through ' + MONTHS[Number(parts[1]) - 1] + ' ' + Number(parts[2]) + (pendingOnCov > 0 ? ' · ' + pendingOnCov + ' pending' : '');
           } else { throughEl.textContent = ''; }
         }
         if (last) {

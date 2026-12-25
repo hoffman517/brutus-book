@@ -27100,6 +27100,45 @@ and loads nothing.
       // Mon-Fri 13:45 -> ~2:30 PM (all ET). A dated BRUTUS_DATA
       // next_card_override {date, est_minutes} for today overrides the
       // weekday estimate (Q209, e.g. a holiday-morning run); otherwise inert.
+      // Q345: the card section label is date-derived at view time, so a
+      // finished card is never presented as today's after midnight ET
+      // when no new publish has happened yet. Same view-time pattern as
+      // renderNextCard() below. Fail inert: a missing or unparseable
+      // card date leaves the static "Today's Card" labels unchanged.
+      function renderCardDateLabel() {
+        var dateEl = document.querySelector('.date');
+        var cardDate = dateEl ? dateEl.getAttribute('data-card-date') : '';
+        if (!cardDate) return;
+        var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(cardDate);
+        if (!m) return;
+        var cy = parseInt(m[1], 10), cm = parseInt(m[2], 10), cd = parseInt(m[3], 10);
+        var probe = new Date(Date.UTC(cy, cm - 1, cd, 12, 0, 0));
+        if (probe.getUTCFullYear() !== cy || probe.getUTCMonth() !== cm - 1 || probe.getUTCDate() !== cd) return;
+        var parts = {};
+        new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' })
+          .formatToParts(new Date())
+          .forEach(function (p) { parts[p.type] = p.value; });
+        var today = parts.year + '-' + parts.month + '-' + parts.day;
+        if (cardDate === today) return;
+        var label;
+        var yDate = new Date(Date.UTC(parseInt(parts.year, 10), parseInt(parts.month, 10) - 1, parseInt(parts.day, 10), 12, 0, 0) - 86400000);
+        var yesterday = yDate.getUTCFullYear() + '-' + String(yDate.getUTCMonth() + 1).padStart(2, '0') + '-' + String(yDate.getUTCDate()).padStart(2, '0');
+        if (cardDate === yesterday) {
+          label = "Yesterday's Card";
+        } else {
+          var formatted = new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', month: 'short', day: 'numeric', year: 'numeric' }).format(probe);
+          label = 'Card \u2014 ' + formatted;
+        }
+        var tab = document.getElementById('tab-today');
+        if (tab) tab.textContent = label;
+        var title = document.getElementById('card-title');
+        if (title) {
+          for (var i = 0; i < title.childNodes.length; i++) {
+            if (title.childNodes[i].nodeType === 3) { title.childNodes[i].nodeValue = label; break; }
+          }
+        }
+      }
+
       function renderNextCard() {
         var el = document.getElementById('masthead-next');
         if (!el) return;
@@ -27189,6 +27228,7 @@ and loads nothing.
       renderStats();
       renderRecordBand();
       renderNextCard();
+      renderCardDateLabel();
       renderHistory();
       applyDossierFinals();
       attachDrillDowns();

@@ -29979,10 +29979,10 @@ and loads nothing.
         var ENDPOINTS = {
           MLB: 'https://site.api.espn.com/apis/site/v2/sports/baseball/mlb/scoreboard',
           NFL: 'https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard',
-          CFB: 'https://site.api.espn.com/apis/site/v2/sports/football/college-football/scoreboard',
+          CFB: 'https://site.api.espn.com/apis/site/v2/sports/football/college-football/scoreboard?groups=80&limit=300',
           NHL: 'https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard',
           NBA: 'https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard',
-          CBB: 'https://site.api.espn.com/apis/site/v2/sports/basketball/college-basketball/scoreboard'
+          CBB: 'https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard?groups=50&limit=400'
         };
         // First rung of the chain: our own server-fed pipe. Our server
         // polls ESPN and republishes the scoreboard JSON (exactly ESPN's
@@ -31660,7 +31660,9 @@ and loads nothing.
             var sports = {};
             specs.forEach(function (spec) { sports[spec.sport] = true; });
             Object.keys(sports).forEach(function (sport) {
-              fetchScoreboardWithFallback(ENDPOINTS[sport], sport).then(function (data) {
+              // ESPN's default board can still be on another day: ask for the card's own day. Football boards hold the whole week.
+              var day = sport !== 'NFL' && sport !== 'CFB' ? (specs.filter(function (spec) { return spec.sport === sport && spec.dayDate; })[0] || {}).dayDate : '';
+              fetchScoreboardWithFallback(ENDPOINTS[sport] + (day ? (ENDPOINTS[sport].indexOf('?') < 0 ? '?' : '&') + 'dates=' + day.replace(/-/g, '') : ''), sport).then(function (data) {
                 var events = (data && data.events) || [];
                 var sportLive = false;
                 specs.forEach(function (spec) {
